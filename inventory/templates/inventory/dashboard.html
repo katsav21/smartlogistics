@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Logistics Management Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+</head>
+<body class="bg-light">
+</div>
+    <div class="container mt-5">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1>Management Dashboard</h1>
+            <div class="d-flex align-items-center gap-3">
+                <span class="text-secondary d-none d-md-inline">Welcome, <strong>{{ user.username }}</strong></span>
+                <a href="{% url 'logout' %}" class="btn btn-outline-danger shadow-sm">
+                    <i class="bi bi-box-arrow-right"></i> Logout
+                </a>
+            </div>
+        </div>
+
+        <div class="row text-center">
+            <div class="col-md-4">
+                <div class="card bg-success text-white mb-4 shadow-sm">
+                    <div class="card-body">
+                        <h5>Total Cumulative Profit</h5>
+                        <h2 class="display-4">{{ total_profit }} ₪</h2>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <div class="card bg-primary text-white mb-4 shadow-sm">
+                    <div class="card-body">
+                        <h5>Items in Stock</h5>
+                        <h2 class="display-4">{{ total_inventory }}</h2>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card {% if low_stock_count > 0 %}bg-danger{% else %}bg-secondary{% endif %} text-white mb-4 shadow-sm">
+                    <div class="card-body">
+                        <h5>Low Stock Alerts</h5>
+                        <h2 class="display-4">{{ low_stock_count }}</h2>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card shadow-sm border-0 bg-white p-3">
+                    <h5 class="mb-3 text-secondary">Quick Actions</h5>
+                    <div class="d-flex flex-wrap gap-3">
+                        <a href="/admin/inventory/order/add/" class="btn btn-primary btn-lg px-4 shadow">
+                            <i class="bi bi-plus-circle"></i> New Order
+                        </a>
+                        <a href="/admin/inventory/product/add/" class="btn btn-outline-primary btn-lg px-4">
+                            <i class="bi bi-plus-lg"></i> New Product
+                        </a>
+                        <a href="/admin/inventory/warehousestock/" class="btn btn-outline-dark btn-lg px-4">
+                            <i class="bi bi-box-seam"></i> Warehouse Inventory
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card shadow-sm mb-4">
+            <div class="card-body">
+                <div class="input-group input-group-lg">
+                    <span class="input-group-text bg-white border-end-0"><i class="bi bi-search"></i></span>
+                    <input type="text" id="live-search" class="form-control border-start-0" placeholder="Search by product name or SKU...">
+                </div>
+                <div id="search-results" class="list-group mt-2 shadow-sm d-none"></div>
+            </div>
+        </div>
+     </div>
+
+    <div class="card shadow mt-4">
+            <div class="card-header bg-white">
+                <h5 class="mb-0">Current Inventory Status</h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0 align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Product</th>
+                                <th>Warehouse Location</th>
+                                <th>Quantity</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in warehouse_items %}
+                            <tr>
+                                <td><strong>{{ item.product.name }}</strong></td>
+                                <td>{{ item.location }}</td>
+                                <td>{{ item.quantity }}</td>
+                                <td>
+                                    {% if item.quantity <= item.product.min_stock_level %}
+                                        <span class="badge bg-danger">Out of Stock</span>
+                                    {% elif item.quantity <= item.product.min_stock_level|add:"5" %}
+                                        <span class="badge bg-warning text-dark">Low Stock</span>
+                                    {% else %}
+                                        <span class="badge bg-success">Healthy</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+
+        <div class="row mt-5">
+            <div class="col-md-7">
+                <div class="card shadow h-100">
+                    <div class="card-header bg-dark text-white text-center">Current Inventory Levels</div>
+                    <div class="card-body">
+                        <canvas id="inventoryChart"></canvas>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-5">
+                <div class="card shadow h-100">
+                    <div class="card-header bg-dark text-white text-center">Urgent Restock Needed</div>
+                    <div class="card-body p-0">
+                        <table class="table table-hover mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Product</th>
+                                    <th>Supplier</th>
+                                    <th>Stock</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in low_stock_list %}
+                                <tr>
+                                    <td>{{ item.product.name }}</td>
+                                    <td>{{ item.product.supplier.name }}</td>
+                                    <td class="text-danger fw-bold">{{ item.quantity }}</td>
+                                </tr>
+                                {% empty %}
+                                <tr><td colspan="3" class="text-center py-4">All stock levels are optimal!</td></tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+        // Inventory Chart logic
+        const ctx = document.getElementById('inventoryChart').getContext('2d');
+        const inventoryChart = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: [{% for item in low_stock_list %}"{{ item.product.name }}",{% endfor %}],
+                datasets: [{
+                    label: 'Current Quantity',
+                    data: [{% for item in low_stock_list %}{{ item.quantity }},{% endfor %}],
+                    backgroundColor: 'rgba(54, 162, 235, 0.6)',
+                    borderColor: 'rgba(54, 162, 235, 1)',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: { beginAtZero: true }
+                }
+            }
+        });
+    
+        // Live Search AJAX
+        document.getElementById('live-search').addEventListener('input', function(e) {
+            const query = e.target.value;
+            const resultsContainer = document.getElementById('search-results');
+
+            if (query.length < 2) {
+                resultsContainer.classList.add('d-none');
+                return;
+            }
+
+        fetch(`/inventory/api/search/?q=${query}`)
+                .then(response => response.json())
+                .then(data => {
+                    resultsContainer.innerHTML = '';
+                    if (data.results.length > 0) {
+                        resultsContainer.classList.remove('d-none');
+                        data.results.forEach(item => {
+                            const badgeClass = item.status === 'Healthy' ? 'bg-success' : 'bg-danger';
+                            resultsContainer.innerHTML += `
+                                <a href="/admin/inventory/product/${item.id}/change/" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <strong>${item.name}</strong> <small class="text-muted">(Loc: ${item.location})</small>
+                                    </div>
+                                    <div>
+                                        <span class="badge ${badgeClass} rounded-pill">${item.quantity} Units</span>
+                                    </div>
+                                </a>`;
+                        });
+                    } else {
+                        resultsContainer.innerHTML = '<div class="list-group-item">No results found</div>';
+                        resultsContainer.classList.remove('d-none');
+                    }
+                });
+        });
+
+        // Close search results on outside click
+        document.addEventListener('click', function(e) {
+            if (e.target.id !== 'live-search') {
+                document.getElementById('search-results').classList.add('d-none');
+            }
+        });
+    </script>
+</body>
+</html>
