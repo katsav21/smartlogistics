@@ -20,26 +20,63 @@ A comprehensive Full-Stack logistics solution designed to streamline warehouse o
 ```bash
    git clone https://github.com/katsav21/smartlogistics.git
    cd smartlogistics
-
-2.**Create and activate a virtual environment**:
+```
+2. **Create and activate a virtual environment**:
+```bash
     python -m venv venv
     # Windows:
     venv\Scripts\activate
     # Mac/Linux:
     source venv/bin/activate
-
-3.**Install dependencies**:
+```
+    
+3. **Install dependencies**:
+```bash
     pip install -r requirements.txt
-
+```
+    
 4. **Initialize Database**:
+```bash
     python manage.py migrate
+```
 
-5.**Seed Sample Data (Optional)**:
+5. **Seed Sample Data (Optional)**:
     Populate the system with professional English sample data:
+    ```bash
     python manage.py seed_data
+    ```
 
-6.**Run Server**:
+6. **Run Server**:
+  ```bash
     python manage.py runserver
+```
+
+##  Screenshots
+
+### Professional Management Dashboard
+*Comprehensive view of warehouse health and financial KPIs.*
+
+![Dashboard](screenshots/dashboard.png)
+
+---
+
+### Real-time Analytics & Low Stock Alerts
+*Visualizing inventory levels and urgent restock needs.*
+
+![Analytics](screenshots/charts.png)
+
+---
+
+### Live AJAX Search Functionality
+*Instant product lookup by name or SKU without page refresh.*
+
+![Search](screenshots/search.png)
+
+
+### Automated Professional PDF Invoices
+*Automated billing system generated for every completed order.*
+
+![Invoice](screenshots/invoice.png)
 
 
 ## The Motivation
